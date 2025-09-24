@@ -42,6 +42,9 @@ temp/
 fonts/
 models/
 
+# Whisper build artifacts
+whisper-worker/whisper-build/
+
 # Static files (if generated)
 static/
 
