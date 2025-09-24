@@ -1,0 +1,153 @@
+services:
+  # PostgreSQL база данных
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: subtitless
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - subtitless-network
+
+  # RabbitMQ для межсервисной коммуникации
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: subtitless-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: subtitless
+      RABBITMQ_DEFAULT_PASS: subtitless123
+      RABBITMQ_DEFAULT_VHOST: subtitless
+    ports:
+      - "5672:5672"
+      - "15672:15672"  # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - subtitless-network
+
+  # Веб-фронтенд (HTML, шаблоны, статика)
+  subtitless-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    environment:
+      DATABASE_URL: postgres://postgres:password@postgres/subtitless
+      HOST: 0.0.0.0
+      PORT: 3000
+      UPLOADS_DIR: /app/uploads
+      OUTPUT_DIR: /app/output
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./output:/app/output
+      - ./fonts:/app/fonts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - subtitless-network
+
+  # API-бэкенд (обработка запросов, RabbitMQ)
+  subtitless-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      DATABASE_URL: postgres://postgres:password@postgres/subtitless
+      RABBITMQ_URL: amqp://subtitless:subtitless123@rabbitmq:5672/subtitless
+      HOST: 0.0.0.0
+      PORT: 3100
+      UPLOADS_DIR: /app/uploads
+      OUTPUT_DIR: /app/output
+      MAX_FILE_SIZE: 1073741824
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./output:/app/output
+      - ./fonts:/app/fonts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - subtitless-network
+
+  # Whisper сервис с GPU поддержкой
+  whisper-service:
+    build:
+      context: ./whisper-worker
+      dockerfile: Dockerfile
+    environment:
+      RABBITMQ_URL: amqp://subtitless:subtitless123@rabbitmq:5672/subtitless
+      WHISPER_MODEL: medium
+      CUDA_VISIBLE_DEVICES: all
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - ./uploads:/app/uploads
+      - whisper_models:/app/models
+      - shared_storage:/app/shared
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - subtitless-network
+
+  # Сервис наложения субтитров на видео
+  video-overlay:
+    build:
+      context: .
+      dockerfile: Dockerfile.video
+    environment:
+      RABBITMQ_URL: amqp://subtitless:subtitless123@rabbitmq:5672/subtitless
+      TEMP_DIR: /app/temp
+      OUTPUT_DIR: /app/output
+      FONTS_DIR: /app/fonts
+    volumes:
+      - ./uploads:/app/uploads
+      - ./output:/app/output
+      - ./fonts:/app/fonts
+      - shared_storage:/app/shared
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - subtitless-network
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  whisper_models:
+  shared_storage:
+
+networks:
+  subtitless-network:
+    driver: bridge

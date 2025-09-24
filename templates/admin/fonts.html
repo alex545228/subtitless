@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Font Management - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-blue-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Font Management</h1>
+            <div class="space-x-4">
+                <a href="/" class="hover:underline">Home</a>
+                <a href="/admin" class="hover:underline">Dashboard</a>
+                <a href="/admin/fonts" class="hover:underline">Fonts</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-8 px-4">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-800">Font Management</h2>
+            <button onclick="openUploadModal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition duration-200">
+                Upload New Font
+            </button>
+        </div>
+
+        <!-- Fonts Grid -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for font in fonts %}
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="mb-4">
+                    <div class="text-2xl mb-2" style="color: {{ font.color }}; font-family: {{ font.font_family }}; font-weight: {{ font.font_weight }};">
+                        Sample Text 📱
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">{{ font.name }}</h3>
+                    <p class="text-gray-600">{{ font.font_family }}</p>
+                </div>
+
+                <div class="text-sm text-gray-500 mb-4">
+                    <div class="flex justify-between">
+                        <span>Style:</span>
+                        <span>{{ font.font_style }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Weight:</span>
+                        <span>{{ font.font_weight }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Color:</span>
+                        <span>{{ font.color }}</span>
+                    </div>
+                    {% if font.outline_color %}
+                    <div class="flex justify-between">
+                        <span>Outline:</span>
+                        <span>{{ font.outline_color }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="flex space-x-2">
+                    <button onclick="editFont('{{ font.id }}')" class="flex-1 bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition duration-200">
+                        Edit
+                    </button>
+                    <button onclick="deleteFont('{{ font.id }}')" class="flex-1 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition duration-200">
+                        Delete
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-md w-full mx-4">
+            <h3 class="text-xl font-bold mb-4">Upload New Font</h3>
+            
+            <form id="font-upload-form">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Font File</label>
+                    <input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2" class="w-full border border-gray-300 rounded px-3 py-2">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Font Name</label>
+                    <input type="text" id="font-name" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="My Custom Font">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Font Family</label>
+                    <input type="text" id="font-family" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="Arial, sans-serif">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Style</label>
+                        <select id="font-style" class="w-full border border-gray-300 rounded px-3 py-2">
+                            <option value="normal">Normal</option>
+                            <option value="italic">Italic</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Weight</label>
+                        <select id="font-weight" class="w-full border border-gray-300 rounded px-3 py-2">
+                            <option value="300">Light (300)</option>
+                            <option value="400" selected>Normal (400)</option>
+                            <option value="500">Medium (500)</option>
+                            <option value="600">Semi-bold (600)</option>
+                            <option value="700">Bold (700)</option>
+                            <option value="800">Extra-bold (800)</option>
+                            <option value="900">Black (900)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Text Color</label>
+                    <input type="color" id="font-color" value="#FFFFFF" class="w-full h-10 border border-gray-300 rounded">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Outline Color (Optional)</label>
+                    <input type="color" id="outline-color" value="#000000" class="w-full h-10 border border-gray-300 rounded">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Outline Width (Optional)</label>
+                    <input type="range" id="outline-width" min="0" max="5" step="0.5" value="2" class="w-full">
+                    <span id="outline-width-value" class="text-sm text-gray-600">2px</span>
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeUploadModal()" class="flex-1 bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition duration-200">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition duration-200">
+                        Upload
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Outline width slider
+        document.getElementById('outline-width').addEventListener('input', (e) => {
+            document.getElementById('outline-width-value').textContent = e.target.value + 'px';
+        });
+
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.remove('hidden');
+            document.getElementById('upload-modal').classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+            document.getElementById('upload-modal').classList.remove('flex');
+        }
+
+        document.getElementById('font-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const fontFile = document.getElementById('font-file').files[0];
+            
+            if (!fontFile) {
+                alert('Please select a font file');
+                return;
+            }
+
+            formData.append('font_file', fontFile);
+            
+            const fontConfig = {
+                name: document.getElementById('font-name').value,
+                font_family: document.getElementById('font-family').value,
+                font_style: document.getElementById('font-style').value,
+                font_weight: parseInt(document.getElementById('font-weight').value),
+                color: document.getElementById('font-color').value,
+                outline_color: document.getElementById('outline-color').value,
+                outline_width: parseFloat(document.getElementById('outline-width').value)
+            };
+
+            formData.append('font_config', JSON.stringify(fontConfig));
+
+            try {
+                const response = await fetch('/admin/fonts/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Font uploaded successfully!');
+                    location.reload();
+                } else {
+                    alert('Upload failed: ' + result.message);
+                }
+            } catch (error) {
+                alert('Upload error: ' + error.message);
+            }
+        });
+
+        async function deleteFont(fontId) {
+            if (confirm('Are you sure you want to delete this font?')) {
+                try {
+                    const response = await fetch(`/admin/fonts/${fontId}/delete`, {
+                        method: 'POST'
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('Font deleted successfully!');
+                        location.reload();
+                    } else {
+                        alert('Delete failed: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('Delete error: ' + error.message);
+                }
+            }
+        }
+
+        function editFont(fontId) {
+            // TODO: Implement font editing functionality
+            alert('Edit functionality coming soon!');
+        }
+    </script>
+</body>
+</html>

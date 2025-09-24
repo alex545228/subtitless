@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT * FROM fonts ORDER BY created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "file_path",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "font_family",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "font_style",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "font_weight",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "color",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "outline_color",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "outline_width",
+        "type_info": "Float4"
+      },
+      {
+        "ordinal": 9,
+        "name": "shadow_offset_x",
+        "type_info": "Float4"
+      },
+      {
+        "ordinal": 10,
+        "name": "shadow_offset_y",
+        "type_info": "Float4"
+      },
+      {
+        "ordinal": 11,
+        "name": "shadow_color",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "d3b1c852a7db14b9e489905490a0614b5140ddb99621a03987617137f70a0345"
+}

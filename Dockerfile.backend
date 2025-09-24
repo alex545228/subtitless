@@ -1,0 +1,46 @@
+# Build stage
+FROM rust:latest AS builder
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy Cargo files
+COPY Cargo.toml Cargo.lock ./
+
+# Copy source code and migrations
+COPY src/ ./src/
+COPY migrations/ ./migrations/
+
+# Set environment variables for offline SQLX
+ENV SQLX_OFFLINE=true
+
+# Build the backend binary
+RUN cargo build --release --bin backend
+
+# Runtime stage
+FROM debian:bookworm-slim
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-ca-certificates
+
+WORKDIR /app
+
+# Copy the binary
+COPY --from=builder /app/target/release/backend /app/backend
+
+# Create necessary directories
+RUN mkdir -p /app/uploads /app/output
+
+# Expose port
+EXPOSE 3100
+
+# Run the backend
+CMD ["./backend"]

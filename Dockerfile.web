@@ -1,0 +1,69 @@
+# Build stage  
+FROM rustlang/rust:nightly as builder
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Copy manifests first to leverage Docker layer caching
+COPY Cargo.toml ./
+
+# Create a dummy main.rs to build dependencies
+RUN mkdir src && \
+    echo "fn main() {}" > src/main.rs && \
+    cargo build --release && \
+    rm -rf src
+
+# Copy source code
+COPY src ./src
+COPY migrations ./migrations
+COPY templates ./templates
+
+# Build the application
+RUN cargo build --release
+
+# Runtime stage
+FROM ubuntu:22.04
+
+# Install runtime dependencies (без whisper - он теперь в отдельном контейнере)
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app user
+RUN useradd --create-home --shell /bin/bash app
+
+# Set working directory
+WORKDIR /app
+
+# Copy the binary from builder stage
+COPY --from=builder /usr/src/app/target/release/subtitless_server ./
+COPY --from=builder /usr/src/app/templates ./templates
+COPY --from=builder /usr/src/app/migrations ./migrations
+
+# Create necessary directories
+RUN mkdir -p uploads output temp fonts shared \
+    && chown -R app:app /app
+
+# Switch to app user
+USER app
+
+# Expose port
+EXPOSE 3000
+
+# Set environment variables
+ENV HOST=0.0.0.0
+ENV PORT=3000
+ENV UPLOADS_DIR=/app/uploads
+ENV OUTPUT_DIR=/app/output
+ENV TEMP_DIR=/app/temp
+ENV FONTS_DIR=/app/fonts
+
+# Run the application
+CMD ["./subtitless_server"]

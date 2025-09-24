@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO fonts (id, name, file_path, font_family, font_style, font_weight, color, created_at)\n        VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())\n        RETURNING *\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "file_path",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "font_family",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "font_style",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "font_weight",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "color",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "outline_color",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "outline_width",
+        "type_info": "Float4"
+      },
+      {
+        "ordinal": 9,
+        "name": "shadow_offset_x",
+        "type_info": "Float4"
+      },
+      {
+        "ordinal": 10,
+        "name": "shadow_offset_y",
+        "type_info": "Float4"
+      },
+      {
+        "ordinal": 11,
+        "name": "shadow_color",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "a508df7bf13317f699ddc2abd81cbffab2a4279e45097777616b1768ef5737a9"
+}

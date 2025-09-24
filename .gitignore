@@ -1,0 +1,63 @@
+# Ignore build artifacts
+/target/
+**/*.rs.bk
+
+# Ignore Cargo.lock for libraries (keep it for applications)
+# Cargo.lock
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Upload/output directories
+uploads/
+output/
+temp/
+fonts/
+models/
+
+# Static files (if generated)
+static/
+
+# Database
+*.db
+*.sqlite
+
+# Node modules (if using npm for frontend tools)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Coverage reports
+coverage/
+*.lcov
+
+# Dependency directories
+Cargo.lock.bak

@@ -1,0 +1,56 @@
+# Build stage  
+FROM rustlang/rust:nightly as builder
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Copy manifests first to leverage Docker layer caching
+COPY Cargo.toml ./
+
+# Create dummy files to build dependencies
+RUN mkdir src && \
+    echo "fn main() {}" > src/main.rs && \
+    echo "fn main() {}" > src/main_web.rs && \
+    echo "fn main() {}" > src/main_api.rs && \
+    echo "fn main() {}" > src/main_simple.rs && \
+    SQLX_OFFLINE=true cargo build --release --bin subtitless_simple && \
+    rm -rf src
+
+# Copy source code
+COPY src ./src
+
+# Build the simple application
+RUN SQLX_OFFLINE=true cargo build --release --bin subtitless_simple
+
+# Runtime stage
+FROM ubuntu:22.04
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app user
+RUN useradd --create-home --shell /bin/bash app
+
+# Set working directory
+WORKDIR /app
+
+# Copy the binary from builder stage
+COPY --from=builder /usr/src/app/target/release/subtitless_simple ./
+
+# Switch to app user
+USER app
+
+# Expose port
+EXPOSE 3000
+
+# Run the simple test server
+CMD ["./subtitless_simple"]

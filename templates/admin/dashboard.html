@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Subtitle Service</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-blue-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Admin Dashboard</h1>
+            <div class="space-x-4">
+                <a href="/" class="hover:underline">Home</a>
+                <a href="/admin" class="hover:underline">Dashboard</a>
+                <a href="/admin/fonts" class="hover:underline">Fonts</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-8 px-4">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Dashboard</h2>
+
+        <!-- Stats Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-blue-600 text-3xl mr-4">📊</div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800">{{ stats.total_jobs }}</h3>
+                        <p class="text-gray-600">Total Jobs</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-green-600 text-3xl mr-4">✅</div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800">{{ stats.total_fonts }}</h3>
+                        <p class="text-gray-600">Available Fonts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-purple-600 text-3xl mr-4">🎬</div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800">Active</h3>
+                        <p class="text-gray-600">System Status</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Jobs -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-800">Recent Jobs</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for job in stats.recent_jobs %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {{ job.id }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                    {% match job.status %}
+                                    {% when JobStatus::Completed %}bg-green-100 text-green-800{% endmatch %}
+                                    {% match job.status %}
+                                    {% when JobStatus::Failed %}bg-red-100 text-red-800{% endmatch %}
+                                    {% match job.status %}
+                                    {% when JobStatus::Processing %}bg-blue-100 text-blue-800{% endmatch %}
+                                    {% match job.status %}
+                                    {% when JobStatus::Transcribing %}bg-yellow-100 text-yellow-800{% endmatch %}
+                                    {% match job.status %}
+                                    {% when JobStatus::Pending %}bg-gray-100 text-gray-800{% endmatch %}
+                                ">
+                                    {{ job.status|title }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full" style="width: {{ job.progress }}%"></div>
+                                </div>
+                                <span class="text-xs text-gray-500">{{ job.progress }}%</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ job.created_at|date("%Y-%m-%d %H:%M") }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                {% if job.output_path %}
+                                <a href="{{ job.output_path }}" class="text-blue-600 hover:text-blue-900">Download</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-8 flex space-x-4">
+            <a href="/admin/fonts" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition duration-200">
+                Manage Fonts
+            </a>
+            <a href="/upload" class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition duration-200">
+                Test Upload
+            </a>
+        </div>
+    </main>
+</body>
+</html>

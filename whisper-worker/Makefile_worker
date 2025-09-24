@@ -1,0 +1,60 @@
+# Makefile для whisper RabbitMQ worker
+
+.PHONY: all clean install build
+
+# Настройки компилятора
+CXX = g++
+CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -I./include
+LIBS = -lpthread -levent -lamqpcpp
+
+# Файлы и цели
+SOURCE = whisper_worker.cpp
+TARGET = whisper_worker
+
+all: build
+
+info:
+	@echo "Building whisper RabbitMQ worker..."
+	@echo "Using AMQP-CPP for RabbitMQ integration"
+
+# Установка зависимостей
+install-deps:
+	@echo "Installing dependencies..."
+	apt-get update
+	apt-get install -y libevent-dev libamqpcpp-dev nlohmann-json3-dev
+
+build: info
+	@echo "Compiling $(SOURCE)..."
+	$(CXX) $(CXXFLAGS) -o $(TARGET) $(SOURCE) $(LIBS)
+	@echo "Build complete: $(TARGET)"
+
+clean:
+	@echo "Cleaning build files..."
+	rm -f $(TARGET)
+
+install:
+	@echo "Installing whisper worker..."
+	cp $(TARGET) /usr/local/bin/
+
+# Запуск для тестирования
+run: build
+	./$(TARGET)
+
+# Проверка зависимостей
+check:
+	@echo "Checking dependencies..."
+	@which whisper > /dev/null || echo "Warning: whisper not found"
+	@test -f "./whisper.cpp/build/bin/main" || echo "Warning: whisper main not built"
+	@test -f "./whisper.cpp/models/ggml-base.bin" || echo "Warning: whisper model not found"
+	@pkg-config --exists libevent || echo "Warning: libevent not found"
+
+# Сборка Docker образа
+docker-build:
+	docker build -f Dockerfile.worker -t neuroclip-whisper-worker .
+
+# Запуск в Docker
+docker-run:
+	docker run --rm -it \
+		-e RABBITMQ_URL="amqp://neuro:neuro@neuroclip-rabbitmq-microservices:5672" \
+		-e BACKEND_RABBITMQ_URL="amqp://neuro:neuro@neuroclip-rabbitmq-main:5672" \
+		neuroclip-whisper-worker

@@ -1,0 +1,68 @@
+[package]
+name = "subtitless_on_video"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "subtitless_server"
+path = "src/main.rs"
+
+[[bin]]
+name = "frontend"
+path = "src/main_frontend.rs"
+
+[[bin]]
+name = "backend"
+path = "src/main_backend.rs"
+
+[[bin]]
+name = "subtitless_simple"
+path = "src/main_simple.rs"
+
+[dependencies]
+# Web framework
+axum = { version = "0.6", features = ["multipart"] }
+tokio = { version = "1.35", features = ["full"] }
+tower = "0.4"
+tower-http = { version = "0.4", features = ["cors", "fs"] }
+hyper = "0.14"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Database
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "chrono", "uuid", "json"] }
+
+# File handling
+uuid = { version = "1.0", features = ["v4", "serde"] }
+tokio-util = { version = "0.7", features = ["io"] }
+futures-util = "0.3"
+futures-lite = "2.0"
+
+# RabbitMQ
+lapin = "2.3"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# Environment variables
+dotenvy = "0.15"
+
+# Date/Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Template engine
+askama = "0.12"
+askama_axum = "0.3"
+
+# Font handling
+fontdb = "0.16"
+
+[dev-dependencies]
+tokio-test = "0.4"

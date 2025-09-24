@@ -1,0 +1,58 @@
+FROM ubuntu:22.04
+
+# Неинтерактивный режим для apt
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# Установка зависимостей для обработки видео
+RUN apt-get update && apt-get install -y \
+    ffmpeg \
+    wget \
+    gnupg \
+    libevent-dev \
+    libssl-dev \
+    nlohmann-json3-dev \
+    build-essential \
+    cmake \
+    git \
+    pkg-config \
+    libfreetype6-dev \
+    libfontconfig1-dev \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Установка AMQP-CPP для RabbitMQ
+RUN git clone https://github.com/CopernicaMarketingSoftware/AMQP-CPP.git && \
+    cd AMQP-CPP && \
+    mkdir build && cd build && \
+    cmake .. -DAMQP-CPP_BUILD_SHARED=ON -DAMQP-CPP_LINUX_TCP=ON && \
+    make -j$(nproc) && make install && ldconfig && \
+    cd / && rm -rf AMQP-CPP
+
+# Копируем исходник сервиса обработки видео
+COPY video_overlay_service.cpp .
+COPY include/ ./include/
+
+# Создаем необходимые директории
+RUN mkdir -p temp output fonts uploads shared
+
+# Компилируем сервис
+RUN g++ -std=c++17 -O2 -Wall -Wextra \
+    -I./include \
+    -o video_overlay_service \
+    video_overlay_service.cpp \
+    -lpthread -levent -lamqpcpp
+
+# Устанавливаем права доступа
+RUN chmod +x video_overlay_service
+
+# Environment variables
+ENV RABBITMQ_URL="amqp://subtitless:subtitless123@rabbitmq:5672/subtitless"
+ENV TEMP_DIR="/app/temp"
+ENV OUTPUT_DIR="/app/output"
+ENV FONTS_DIR="/app/fonts"
+
+# Запуск сервиса
+CMD ["./video_overlay_service"]
