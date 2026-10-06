@@ -64,3 +64,5 @@ coverage/
 
 # Dependency directories
 Cargo.lock.bak
+# Сборка админки (subtitless-admin собирает Dockerfile.admin)
+/admin/target/

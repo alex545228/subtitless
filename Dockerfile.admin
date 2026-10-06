@@ -1,0 +1,50 @@
+# Build stage
+FROM rust:bookworm AS builder
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy admin source
+COPY video-platform ./video-platform
+COPY subtitless ./subtitless
+WORKDIR /app/subtitless/admin
+
+# Copy analytics migrations (referenced by admin/src/main.rs via include_str!)
+
+# Copy admin source code
+
+# Copy static files (needed at compile time for include_str!)
+
+# Build the admin binary
+RUN cargo build --release
+
+# Runtime stage
+FROM debian:bookworm-slim
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-ca-certificates
+
+WORKDIR /app
+
+# Copy the binary
+COPY --from=builder /app/subtitless/admin/target/release/admin /app/admin
+
+# Copy static files for admin panel
+COPY subtitless/admin/static/ /app/static/
+
+# Create necessary directories
+RUN mkdir -p /app/storage /app/static
+
+# Expose port
+EXPOSE 8002
+
+# Run the admin service
+CMD ["./admin"]

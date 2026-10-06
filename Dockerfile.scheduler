@@ -1,0 +1,37 @@
+# Build stage
+FROM rust:1.91.1-bookworm AS builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Контекст сборки - корень репозитория: Cargo.toml этого проекта ссылается на
+# ../video-platform/crates/* (Job API v1, план §3). Раскладка репозитория
+# воспроизводится внутри образа, иначе cargo не найдёт эти крейты. Тот же приём,
+# что в Dockerfile.backend и Dockerfile.admin рядом.
+COPY video-platform ./video-platform
+COPY subtitless ./subtitless
+
+WORKDIR /app/subtitless
+
+# Set environment variables for offline SQLX
+ENV SQLX_OFFLINE=true
+
+RUN cargo build --release --bin scheduler
+
+# Runtime stage
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-ca-certificates
+
+WORKDIR /app
+
+COPY --from=builder /app/subtitless/target/release/scheduler /app/scheduler
+
+CMD ["./scheduler"]
